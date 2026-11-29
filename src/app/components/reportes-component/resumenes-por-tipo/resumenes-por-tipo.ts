@@ -1,13 +1,10 @@
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { forkJoin, map, of, tap } from 'rxjs';
 import { CaseResponse } from '../../../models/expediente';
-import { SummaryResponse } from '../../../models/response/summary-response';
 import { ExpedienteService } from '../../../services/expediente-service';
 import { ResumenService } from '../../../services/resumen-service';
 import { I18N_PIPES } from '../../../shared/i18n/i18n.pipes';
-import { recordDateMatches } from '../../../shared/legal-records/record-form';
 import { ReportChartComponent } from '../report-chart/report-chart';
 import { ReportShellComponent } from '../report-shell/report-shell';
 import { ReportQuery, ReportRow, countBy, invalidRange } from '../report-state';
@@ -38,26 +35,29 @@ export class ResumenesPorTipoComponent {
   readonly from = signal('');
   readonly to = signal('');
   readonly filterError = signal('');
+  readonly caseListError = signal(false);
   readonly rangeError = computed(() => invalidRange(this.from(), this.to()));
-  private all: SummaryResponse[] = [];
 
   readonly rows = computed<ReportRow[]>(() =>
     countBy(this.query.data(), (summary) => summary.summaryType?.trim() || '—'),
   );
 
   constructor() {
-    this.casesApi
-      .list()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({ next: (cases) => this.cases.set(cases ?? []), error: () => this.cases.set([]) });
+    this.loadCases();
     this.apply();
   }
 
-  /**
-   * Con expediente y ambas fechas se consulta GET /api/summaries/filter, que exige además un
-   * tipo: se pide una vez por tipo conocido y se consolida. Con filtros parciales se filtra
-   * el listado propio en el navegador.
-   */
+  loadCases(): void {
+    this.caseListError.set(false);
+    this.casesApi
+      .list()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (cases) => this.cases.set(cases),
+        error: () => this.caseListError.set(true),
+      });
+  }
+
   apply(): void {
     this.filterError.set('');
     if (this.rangeError()) {
@@ -67,29 +67,7 @@ export class ResumenesPorTipoComponent {
     const caseId = this.caseId();
     const from = this.from();
     const to = this.to();
-    if (caseId !== null && from && to) {
-      const types = [...new Set(this.all.map((summary) => summary.summaryType))];
-      this.query.run(() =>
-        types.length
-          ? forkJoin(
-              types.map((type) => this.summaries.filterRecords(caseId, type, from, to)),
-            ).pipe(map((groups) => groups.flat()))
-          : of([]),
-      );
-      return;
-    }
-    this.query.run(() =>
-      this.summaries.list().pipe(
-        tap((rows) => (this.all = rows ?? [])),
-        map((rows) =>
-          (rows ?? []).filter(
-            (summary) =>
-              (caseId === null || summary.caseId === caseId) &&
-              recordDateMatches(summary.createdAt, from, to),
-          ),
-        ),
-      ),
-    );
+    this.query.run(() => this.summaries.filterRecords(caseId, null, from, to));
   }
 
   clear(): void {

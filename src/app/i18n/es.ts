@@ -478,6 +478,7 @@ export const ES = {
   'reports.apply': 'Aplicar filtros',
   'reports.clear': 'Limpiar',
   'reports.consult': 'Consultar',
+  'reports.casesError': 'No se pudieron cargar los expedientes.',
   'reports.errRange': 'La fecha inicial no puede ser posterior a la fecha final.',
   'reports.errDatesRequired': 'Indica la fecha inicial y la final.',
   'reports.caseFallback': 'Expediente #{id}',

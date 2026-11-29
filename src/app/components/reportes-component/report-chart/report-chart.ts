@@ -12,6 +12,7 @@ import {
   LineController,
   LineElement,
   LinearScale,
+  PieController,
   PointElement,
   Tooltip,
 } from 'chart.js';
@@ -20,7 +21,7 @@ import { I18nService } from '../../../services/i18n.service';
 import { ThemeService } from '../../../services/theme-service';
 import { ReportRow } from '../report-state';
 
-export type ReportChartType = 'bar' | 'doughnut' | 'line';
+export type ReportChartType = 'bar' | 'doughnut' | 'pie' | 'line';
 
 /** Valores de respaldo si los tokens CSS aún no están disponibles (p. ej. en pruebas). */
 const FALLBACK: Record<string, string> = {
@@ -56,6 +57,7 @@ const SUMMARY_LIMIT = 15;
         CategoryScale,
         LinearScale,
         DoughnutController,
+        PieController,
         ArcElement,
         LineController,
         LineElement,
@@ -86,7 +88,7 @@ export class ReportChartComponent {
   readonly height = computed(() =>
     this.type() === 'bar' && this.horizontal()
       ? Math.max(220, this.rows().length * 34 + 48)
-      : this.type() === 'doughnut'
+      : this.type() === 'doughnut' || this.type() === 'pie'
         ? 320
         : 300,
   );
@@ -107,42 +109,41 @@ export class ReportChartComponent {
     this.theme.theme();
     const color = (name: string) => this.token(name);
     const type = this.type();
+    const circular = type === 'doughnut' || type === 'pie';
     const rows = this.rows();
     const palette = Array.from({ length: SERIES }, (_, i) => color(`--chart-${i + 1}`));
     const grid = { color: color('--border') };
     const ticks = { color: color('--muted'), precision: 0 };
     const horizontal = type === 'bar' && this.horizontal();
     const reduceMotion =
-      this.document.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ??
-      false;
+      this.document.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ?? false;
 
-    const dataset =
-      type === 'doughnut'
+    const dataset = circular
+      ? {
+          label: this.seriesLabel(),
+          data: rows.map((r) => r.count),
+          backgroundColor: rows.map((_, i) => palette[i % SERIES]),
+          borderColor: color('--surface'),
+          borderWidth: 2,
+        }
+      : type === 'line'
         ? {
             label: this.seriesLabel(),
             data: rows.map((r) => r.count),
-            backgroundColor: rows.map((_, i) => palette[i % SERIES]),
-            borderColor: color('--surface'),
-            borderWidth: 2,
+            borderColor: palette[0],
+            backgroundColor: `${palette[0]}33`,
+            pointBackgroundColor: palette[0],
+            pointRadius: 3,
+            fill: true,
+            tension: 0.25,
           }
-        : type === 'line'
-          ? {
-              label: this.seriesLabel(),
-              data: rows.map((r) => r.count),
-              borderColor: palette[0],
-              backgroundColor: `${palette[0]}33`,
-              pointBackgroundColor: palette[0],
-              pointRadius: 3,
-              fill: true,
-              tension: 0.25,
-            }
-          : {
-              label: this.seriesLabel(),
-              data: rows.map((r) => r.count),
-              backgroundColor: palette[0],
-              borderRadius: 4,
-              maxBarThickness: 36,
-            };
+        : {
+            label: this.seriesLabel(),
+            data: rows.map((r) => r.count),
+            backgroundColor: palette[0],
+            borderRadius: 4,
+            maxBarThickness: 36,
+          };
 
     return {
       type,
@@ -155,19 +156,18 @@ export class ReportChartComponent {
         indexAxis: horizontal ? 'y' : 'x',
         plugins: {
           legend: {
-            display: type === 'doughnut',
+            display: circular,
             position: 'bottom',
             labels: { color: color('--text'), boxWidth: 12, padding: 14 },
           },
           tooltip: { enabled: true },
         },
-        scales:
-          type === 'doughnut'
-            ? {}
-            : {
-                x: { grid, ticks, beginAtZero: true },
-                y: { grid, ticks, beginAtZero: true },
-              },
+        scales: circular
+          ? {}
+          : {
+              x: { grid, ticks, beginAtZero: true },
+              y: { grid, ticks, beginAtZero: true },
+            },
       },
     } as ChartConfiguration;
   });

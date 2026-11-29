@@ -42,10 +42,18 @@
       />
     </label>
     <div class="filter-actions">
-      <button class="primary" type="submit">{{ 'reports.apply' | t }}</button>
+      <button class="primary" type="submit" [disabled]="query.status() === 'loading'">
+        {{ 'reports.apply' | t }}
+      </button>
       <button type="button" (click)="clear()">{{ 'reports.clear' | t }}</button>
     </div>
     <p class="filter-error" id="r138-filter-error" role="alert">
+      @if (caseListError()) {
+        <p class="filter-error" role="alert">
+          {{ 'reports.casesError' | t }}
+          <button type="button" (click)="loadCases()">{{ 'common.retry' | t }}</button>
+        </p>
+      }
       @if (filterError()) {
         {{ filterError() | t }}
       }
