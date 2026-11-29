@@ -11,6 +11,7 @@ import {
   EmbeddingGenerationResponse,
   PendingDocumentResponse,
 } from '../models/documento';
+import { DocumentUpdateRequest } from '../models/request/document-update-request';
 import {
   SEARCH_TOP_K_DEFAULT,
   SemanticSearchRequest,
@@ -111,6 +112,11 @@ export class DocumentoService {
   /** Descarga autenticada (pasa por el interceptor JWT), por eso se pide como Blob. */
   download(id: number): Observable<Blob> {
     return this.http.get(`${this.documents}/${id}/download`, { responseType: 'blob' });
+  }
+
+  /** HU-144: PUT /api/documents/{id}; actualiza la categoría y devuelve el documento. */
+  update(id: number, request: DocumentUpdateRequest): Observable<DocumentResponse> {
+    return this.http.put<DocumentResponse>(`${this.documents}/${id}`, request);
   }
 
   remove(id: number): Observable<void> {
