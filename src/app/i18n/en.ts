@@ -472,6 +472,7 @@ export const EN: Record<keyof typeof ES, string> = {
   'reports.apply': 'Apply filters',
   'reports.clear': 'Clear',
   'reports.consult': 'Run report',
+  'reports.casesError': 'Cases could not be loaded.',
   'reports.errRange': 'The start date cannot be later than the end date.',
   'reports.errDatesRequired': 'Enter both the start and end dates.',
   'reports.caseFallback': 'Case #{id}',

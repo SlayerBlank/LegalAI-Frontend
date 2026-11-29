@@ -5,7 +5,6 @@ import { provideRouter } from '@angular/router';
 import { DraftResponse } from '../../../models/response/draft-response';
 import { BorradoresPorEstadoComponent } from './borradores-por-estado';
 
-const LIST = '/api/drafts';
 const FILTER = '/api/drafts/filter';
 const CASES = '/api/cases';
 
@@ -50,7 +49,9 @@ describe('BorradoresPorEstadoComponent (HU-137)', () => {
     const f = TestBed.createComponent(BorradoresPorEstadoComponent);
     f.detectChanges();
     http.expectOne(CASES).flush([{ caseId: 10, title: 'Demanda laboral' }]);
-    http.expectOne(LIST).flush(rows);
+    const request = http.expectOne(FILTER);
+    expect(request.request.params.keys()).toEqual([]);
+    request.flush(rows);
     f.detectChanges();
     await f.whenStable();
     return f;
@@ -67,44 +68,36 @@ describe('BorradoresPorEstadoComponent (HU-137)', () => {
     expect(f.nativeElement.querySelectorAll('app-report-table .swatch').length).toBe(3);
   });
 
-  it('CA-02: con expediente y rango consulta /filter una vez por estado y consolida', async () => {
+  it('CA-02: consulta el expediente y rango sin pedir un estado', async () => {
     const f = await mount();
     const c = f.componentInstance;
     c.caseId.set(10);
     c.from.set('2026-11-01');
     c.to.set('2026-11-30');
     c.apply();
-    const calls = http.match((r) => r.url === FILTER);
-    expect(calls.map((r) => r.request.params.get('status')).sort()).toEqual([
-      'Archivado',
-      'Borrador',
-      'En revisión',
-      'Revisado',
+    const request = http.expectOne((r) => r.url === FILTER);
+    expect(request.request.params.get('caseId')).toBe('10');
+    expect(request.request.params.get('updatedFrom')).toBe('2026-11-01');
+    expect(request.request.params.get('updatedTo')).toBe('2026-11-30');
+    expect(request.request.params.has('status')).toBe(false);
+    request.flush([drafts[0], drafts[1]]);
+    expect(c.rows().map((r) => [r.label, r.count])).toEqual([
+      ['Borrador', 1],
+      ['Revisado', 1],
     ]);
-    for (const call of calls) {
-      expect(call.request.params.get('caseId')).toBe('10');
-      expect(call.request.params.get('updatedFrom')).toBe('2026-11-01');
-      expect(call.request.params.get('updatedTo')).toBe('2026-11-30');
-      const status = call.request.params.get('status')!;
-      call.flush(
-        status === 'Borrador'
-          ? [{ draftId: 1, title: 'a', status, updatedAt: '2026-11-01T10:00:00' }]
-          : [],
-      );
-    }
-    expect(c.rows().map((r) => [r.label, r.count])).toEqual([['Borrador', 1]]);
   });
 
-  it('CA-02: con filtros parciales agrupa el listado filtrado en el navegador', async () => {
+  it('CA-02: permite consultar solo por expediente', async () => {
     const f = await mount();
     const c = f.componentInstance;
     c.caseId.set(10);
     c.apply();
-    http.expectOne(LIST).flush(drafts);
+    const request = http.expectOne((r) => r.url === FILTER);
+    expect(request.request.params.keys()).toEqual(['caseId']);
+    request.flush([drafts[0], drafts[3]]);
     expect(c.rows().map((r) => [r.label, r.count])).toEqual([
       ['Archivado', 1],
       ['Borrador', 1],
-      ['Revisado', 1],
     ]);
   });
 
@@ -115,7 +108,7 @@ describe('BorradoresPorEstadoComponent (HU-137)', () => {
     c.to.set('2026-11-01');
     c.apply();
     f.detectChanges();
-    http.expectNone((r) => r.url === FILTER || r.url === LIST);
+    http.expectNone((r) => r.url === FILTER);
     expect(f.nativeElement.querySelector('.filter-error').textContent).toContain(
       'no puede ser posterior',
     );
