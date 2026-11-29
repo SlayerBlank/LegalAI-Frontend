@@ -31,10 +31,12 @@ export class BorradorService {
     return this.http.get<DraftResponse>(`${this.url}/${id}`);
   }
 
-  save(id: number | null, request: DraftRequest) {
-    return id === null
-      ? this.http.post<DraftResponse>(this.url, request)
-      : this.http.put<DraftResponse>(`${this.url}/${id}`, request);
+  create(request: DraftRequest | (Omit<DraftRequest, 'content'> & { draftType: string })) {
+    return this.http.post<DraftResponse>(this.url, request);
+  }
+
+  update(id: number, request: DraftRequest) {
+    return this.http.put<DraftResponse>(`${this.url}/${id}`, request);
   }
 
   remove(id: number) {

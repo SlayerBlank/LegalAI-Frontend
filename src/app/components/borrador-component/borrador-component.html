@@ -34,6 +34,9 @@
     (cleared)="workspace.clearFilter()"
   />
 
+  @if (generating()) {
+    <p class="notice" role="status">{{ 'records.generating' | t }}</p>
+  }
   @if (workspace.busy()) {
     <mat-progress-bar
       class="record-progress"
@@ -46,7 +49,8 @@
   }
   @if (caseError()) {
     <p class="error" role="alert">
-      {{ caseError() }} <button mat-button type="button" (click)="loadCases()">
+      {{ caseError() }}
+      <button mat-button type="button" (click)="loadCases()">
         {{ 'common.retry' | t }}
       </button>
     </p>
@@ -57,31 +61,52 @@
 
   <div class="record-grid draft-grid">
     <aside class="record-list" [attr.aria-label]="'drafts.list' | t">
-      @for (draft of visible(); track draft.draftId) {
-        <button
-          type="button"
-          class="record-card"
-          [disabled]="workspace.busy()"
-          [attr.aria-pressed]="selected()?.draftId === draft.draftId"
-          (click)="open(draft.draftId)"
-        >
-          <strong>{{ draft.title }}</strong>
-          <small>{{ caseTitle(draft.caseId) }}</small>
-          <span
-            class="badge"
-            [class.reviewed]="draft.status === 'Revisado'"
-            [class.in-review]="draft.status === 'En revisión'"
-            >{{ draft.status }}</span
-          >
-          <small>{{ 'drafts.updatedAt' | t: { date: (draft.updatedAt | ldate) } }}</small>
-        </button>
-      } @empty {
+      @if (visible().length) {
+        <div class="record-table-scroll">
+          <table class="record-table">
+            <thead>
+              <tr>
+                <th scope="col">{{ 'drafts.titleField' | t }}</th>
+                <th scope="col">{{ 'records.statusLabel' | t }}</th>
+                <th scope="col">{{ 'records.date' | t }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (draft of visible(); track draft.draftId) {
+                <tr [class.selected]="selected()?.draftId === draft.draftId">
+                  <td>
+                    <button
+                      type="button"
+                      class="record-card"
+                      [disabled]="workspace.busy()"
+                      [attr.aria-pressed]="selected()?.draftId === draft.draftId"
+                      (click)="open(draft.draftId)"
+                    >
+                      <strong>{{ draft.title }}</strong>
+                      <small>{{ caseTitle(draft.caseId) }}</small>
+                    </button>
+                  </td>
+                  <td>
+                    <span
+                      class="badge"
+                      [class.reviewed]="draft.status === 'Revisado'"
+                      [class.in-review]="draft.status === 'En revisión'"
+                      >{{ draft.status }}</span
+                    >
+                  </td>
+                  <td>
+                    <small>{{ draft.updatedAt | ldate }}</small>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
         @if (!workspace.busy() && !workspace.error()) {
           <p class="panel description">
             {{
-              workspace.filtered() || search()
-                ? ('records.noResults' | t)
-                : ('drafts.empty' | t)
+              workspace.filtered() || search() ? ('records.noResults' | t) : ('drafts.empty' | t)
             }}
           </p>
         }
@@ -115,9 +140,7 @@
                 >{{ 'records.case' | t }}
                 <select formControlName="caseId" required>
                   <option [ngValue]="null">
-                    {{
-                      (cases().length ? 'records.selectCase' : 'records.noCases') | t
-                    }}
+                    {{ (cases().length ? 'records.selectCase' : 'records.noCases') | t }}
                   </option>
                   @if (selected(); as draft) {
                     @if (!hasCase(draft.caseId)) {
@@ -139,16 +162,27 @@
                 </datalist>
               </label>
               <label class="full-width"
-                >{{ 'drafts.titleField' | t }} <input formControlName="title" maxlength="255" required
+                >{{ 'drafts.titleField' | t }}
+                <input formControlName="title" maxlength="255" required
               /></label>
+              @if (!selected()) {
+                <label class="full-width">
+                  {{ 'drafts.draftType' | t }}
+                  <input formControlName="draftType" maxlength="100" />
+                </label>
+              }
               <label class="full-width"
-                >{{ 'drafts.prompt' | t }} <textarea formControlName="prompt" rows="2"></textarea>
+                >{{ 'drafts.prompt' | t }}
+                <textarea formControlName="prompt" maxlength="4000" rows="2"></textarea>
               </label>
               <label class="full-width"
-                >{{ 'drafts.content' | t }} <textarea class="editor" formControlName="content" required></textarea>
+                >{{ 'drafts.content' | t }}
+                <textarea class="editor" formControlName="content" required></textarea>
               </label>
             </div>
-            @if (form.touched && form.invalid) {
+            @if (generationValidation() && !generating() && !workspace.error()) {
+              <p class="error" role="alert">{{ 'drafts.generateError' | t }}</p>
+            } @else if (!generationValidation() && form.touched && form.invalid) {
               <p class="error" role="alert">
                 {{ 'drafts.formError' | t }}
               </p>
@@ -157,6 +191,16 @@
               <button mat-flat-button type="submit" [disabled]="workspace.busy()">
                 {{ 'records.save' | t }}
               </button>
+              @if (!selected()) {
+                <button
+                  mat-stroked-button
+                  type="button"
+                  [disabled]="workspace.busy()"
+                  (click)="save(false, true)"
+                >
+                  {{ 'records.generate' | t }}
+                </button>
+              }
               @if (selected()) {
                 <button
                   mat-stroked-button
