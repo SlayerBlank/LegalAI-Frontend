@@ -31,10 +31,12 @@ export class ResumenService {
     return this.http.get<SummaryResponse>(`${this.url}/${id}`);
   }
 
-  save(id: number | null, request: SummaryRequest) {
-    return id === null
-      ? this.http.post<SummaryResponse>(this.url, request)
-      : this.http.put<SummaryResponse>(`${this.url}/${id}`, request);
+  create(request: SummaryRequest | Omit<SummaryRequest, 'content'>) {
+    return this.http.post<SummaryResponse>(this.url, request);
+  }
+
+  update(id: number, request: SummaryRequest) {
+    return this.http.put<SummaryResponse>(`${this.url}/${id}`, request);
   }
 
   remove(id: number) {

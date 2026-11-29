@@ -10,6 +10,15 @@
   </header>
 
   <div class="toolbar summary-toolbar">
+    <label class="summary-search">
+      <span class="sr-only">{{ 'summaries.search' | t }}</span>
+      <input
+        type="search"
+        [placeholder]="'summaries.search' | t"
+        [ngModel]="search()"
+        (ngModelChange)="search.set($event)"
+      />
+    </label>
     <button mat-button type="button" [disabled]="workspace.busy()" (click)="reload()">
       {{ 'records.reload' | t }}
     </button>
@@ -25,6 +34,9 @@
     (cleared)="workspace.clearFilter()"
   />
 
+  @if (generating()) {
+    <p class="notice" role="status">{{ 'records.generating' | t }}</p>
+  }
   @if (workspace.busy()) {
     <mat-progress-bar
       class="record-progress"
@@ -37,7 +49,8 @@
   }
   @if (caseError()) {
     <p class="error" role="alert">
-      {{ caseError() }} <button mat-button type="button" (click)="loadCases()">
+      {{ caseError() }}
+      <button mat-button type="button" (click)="loadCases()">
         {{ 'common.retry' | t }}
       </button>
     </p>
@@ -77,7 +90,9 @@
               >{{ 'summaries.document' | t }}
               <select formControlName="documentId" aria-describedby="summary-source-hint">
                 <option [ngValue]="null">
-                  {{ (loadingDocuments() ? 'summaries.loadingDocuments' : 'summaries.noDocument') | t }}
+                  {{
+                    (loadingDocuments() ? 'summaries.loadingDocuments' : 'summaries.noDocument') | t
+                  }}
                 </option>
                 @if (form.controls.documentId.value; as id) {
                   @if (!hasDocument(id)) {
@@ -89,9 +104,9 @@
                 }
               </select>
             </label>
-            <small class="full-width" id="summary-source-hint"
-              >{{ 'summaries.sourceHint' | t }}</small
-            >
+            <small class="full-width" id="summary-source-hint">{{
+              'summaries.sourceHint' | t
+            }}</small>
             <label class="full-width"
               >{{ 'summaries.typeLabel' | t }}
               <input
@@ -120,23 +135,46 @@
       }
       <aside class="panel record-list" aria-labelledby="summaries-list-heading">
         <h2 id="summaries-list-heading">{{ 'summaries.recent' | t }}</h2>
-        @for (summary of workspace.records(); track summary.summaryId) {
-          <button
-            type="button"
-            class="record-card"
-            [disabled]="workspace.busy()"
-            [attr.aria-pressed]="summary.summaryId === selected()?.summaryId"
-            (click)="open(summary.summaryId)"
-          >
-            <strong>{{ summary.summaryType }}</strong>
-            <small>{{ sourceLabel(summary) }}</small>
-            <small>{{ summary.createdAt | ldate }}</small>
-          </button>
-        } @empty {
+
+        @if (visible().length) {
+          <div class="record-table-scroll">
+            <table class="record-table">
+              <thead>
+                <tr>
+                  <th scope="col">{{ 'summaries.typeLabel' | t }}</th>
+
+                  <th scope="col">{{ 'records.date' | t }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (summary of visible(); track summary.summaryId) {
+                  <tr [class.selected]="selected()?.summaryId === summary.summaryId">
+                    <td>
+                      <button
+                        type="button"
+                        class="record-card"
+                        [disabled]="workspace.busy()"
+                        [attr.aria-pressed]="selected()?.summaryId === summary.summaryId"
+                        (click)="open(summary.summaryId)"
+                      >
+                        <strong>{{ summary.summaryType }}</strong>
+                        <small>{{ sourceLabel(summary) }}</small>
+                      </button>
+                    </td>
+
+                    <td>
+                      <small>{{ summary.createdAt | ldate }}</small>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
           @if (!workspace.busy() && !workspace.error()) {
             <p class="description">
               {{
-                workspace.filtered()
+                workspace.filtered() || search()
                   ? ('summaries.emptyFiltered' | t)
                   : ('summaries.empty' | t)
               }}
@@ -174,7 +212,9 @@
               <textarea class="editor" formControlName="content" required></textarea>
             </label>
           </div>
-          @if (form.touched && form.invalid) {
+          @if (generationValidation() && !generating() && !workspace.error()) {
+            <p class="error" role="alert">{{ 'summaries.generateError' | t }}</p>
+          } @else if (!generationValidation() && form.touched && form.invalid) {
             <p class="error" role="alert">
               {{ 'summaries.formError' | t }}
             </p>
@@ -183,6 +223,16 @@
             <button mat-flat-button type="submit" [disabled]="workspace.busy()">
               {{ 'summaries.save' | t }}
             </button>
+            @if (!selected()) {
+              <button
+                mat-stroked-button
+                type="button"
+                [disabled]="workspace.busy()"
+                (click)="save(true)"
+              >
+                {{ 'records.generate' | t }}
+              </button>
+            }
             @if (form.controls.documentId.value; as documentId) {
               <button
                 mat-stroked-button

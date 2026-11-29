@@ -1,7 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, ReactiveFormsModule, FormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
@@ -24,6 +24,7 @@ import { I18nService } from '../../services/i18n.service';
   selector: 'app-resumen',
   imports: [
     ReactiveFormsModule,
+    FormsModule,
     MatButtonModule,
     MatDialogModule,
     MatProgressBarModule,
@@ -53,6 +54,19 @@ export class ResumenComponent {
   protected readonly loadingDocuments = signal(false);
   protected readonly selected = signal<SummaryResponse | null>(null);
   protected readonly editing = signal(false);
+  protected readonly generating = signal(false);
+  protected readonly generationValidation = signal(false);
+  protected readonly search = signal('');
+  protected readonly visible = computed(() => {
+    const query = this.search().trim().toLocaleLowerCase();
+    return this.workspace
+      .records()
+      .filter((summary) =>
+        `${summary.summaryType} ${this.sourceLabel(summary)} ${summary.content}`
+          .toLocaleLowerCase()
+          .includes(query),
+      );
+  });
   protected readonly types = computed(() => [
     ...new Set(this.workspace.allRecords().map((item) => item.summaryType)),
   ]);
@@ -114,7 +128,10 @@ export class ResumenComponent {
   }
 
   protected documentName(id: number) {
-    return this.documents().find((item) => item.documentId === id)?.fileName ?? this.i18n.t('records.documentFallback', { id });
+    return (
+      this.documents().find((item) => item.documentId === id)?.fileName ??
+      this.i18n.t('records.documentFallback', { id })
+    );
   }
 
   protected create() {
@@ -130,21 +147,37 @@ export class ResumenComponent {
     );
   }
 
-  protected save() {
+  protected save(generate = false) {
+    if (this.workspace.busy()) return;
     this.form.markAllAsTouched();
-    if (this.form.invalid) return;
-
+    this.generationValidation.set(generate);
     const { caseId, documentId, summaryType, content } = this.form.getRawValue();
+    if (
+      generate
+        ? this.selected() !== null ||
+          this.form.controls.summaryType.invalid ||
+          this.form.hasError('sourceRequired')
+        : this.form.invalid
+    )
+      return;
+
+    const input = { caseId, documentId, summaryType: summaryType.trim() };
+    const id = this.selected()?.summaryId;
+    const request = { ...input, content: content.trim() };
+    this.generating.set(generate);
     this.workspace.run(
-      this.api.save(this.selected()?.summaryId ?? null, {
-        caseId,
-        documentId,
-        summaryType: summaryType.trim(),
-        content: content.trim(),
-      }),
+      (generate
+        ? this.api.create(input)
+        : id === undefined
+          ? this.api.create(request)
+          : this.api.update(id, request)
+      ).pipe(finalize(() => this.generating.set(false))),
       (summary) => {
         this.show(summary);
-        this.workspace.saved(summary, this.i18n.t('summaries.savedNotice'));
+        this.workspace.saved(
+          summary,
+          this.i18n.t(generate ? 'summaries.generatedNotice' : 'summaries.savedNotice'),
+        );
       },
       this.i18n.t('summaries.errSave'),
     );
@@ -223,6 +256,7 @@ export class ResumenComponent {
   }
 
   protected reload() {
+    if (this.caseError()) this.loadCases();
     this.workspace.load(this.api.list());
   }
 
@@ -236,6 +270,7 @@ export class ResumenComponent {
   }
 
   private close() {
+    this.generationValidation.set(false);
     this.documentRequest?.unsubscribe();
     this.selected.set(null);
     this.editing.set(false);
@@ -243,6 +278,7 @@ export class ResumenComponent {
   }
 
   private show(summary: SummaryResponse | null) {
+    this.generationValidation.set(false);
     this.workspace.feedback.set('');
     this.workspace.error.set('');
     this.selected.set(summary);
