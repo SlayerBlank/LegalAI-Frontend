@@ -114,6 +114,71 @@ describe('Borradores y Resúmenes', () => {
     expect(root.querySelectorAll('.record-card')).toHaveLength(2);
   });
 
+  it('HU-109 solicita IA sin contenido manual y bloquea otro envío mientras espera', async () => {
+    const fixture = TestBed.createComponent(BorradorComponent);
+    const http = TestBed.inject(HttpTestingController);
+    const root = fixture.nativeElement as HTMLElement;
+    http.expectOne('/api/drafts').flush([]);
+    http.expectOne('/api/cases').flush([{ caseId: 7, title: 'Prueba' }]);
+    await fixture.whenStable();
+    button(root, '+ Nuevo borrador').click();
+    await fixture.whenStable();
+    const generate = button(root, 'Generar con IA');
+    generate.click();
+    http.expectNone({ method: 'POST', url: '/api/drafts' });
+    const form = root.querySelector('form:has([formcontrolname=title])')!;
+    selectFirst(form.querySelector('select')!);
+    enter(form.querySelector('input[formcontrolname=title]')!, 'Demanda');
+    enter(form.querySelector('input[formcontrolname=draftType]')!, 'Solicitud');
+    enter(form.querySelector('textarea[formcontrolname=prompt]')!, 'Incluye los antecedentes');
+    generate.click();
+    await fixture.whenStable();
+    expect(generate.disabled).toBe(true);
+    const request = http.expectOne({ method: 'POST', url: '/api/drafts' });
+    expect(request.request.body).toEqual({
+      caseId: 7,
+      title: 'Demanda',
+      status: 'Borrador',
+      draftType: 'Solicitud',
+      prompt: 'Incluye los antecedentes',
+    });
+    request.flush({ ...draft, content: 'Texto generado' });
+    await fixture.whenStable();
+    expect(
+      root.querySelector<HTMLTextAreaElement>('textarea[formcontrolname=content]')!.value,
+    ).toBe('Texto generado');
+  });
+
+  it('HU-114 permite reintentar la generación después de un error', async () => {
+    const fixture = TestBed.createComponent(ResumenComponent);
+    const http = TestBed.inject(HttpTestingController);
+    const root = fixture.nativeElement as HTMLElement;
+    http.expectOne('/api/summaries').flush([]);
+    http.expectOne('/api/cases').flush([{ caseId: 7, title: 'Prueba' }]);
+    await fixture.whenStable();
+    button(root, '+ Nuevo resumen').click();
+    await fixture.whenStable();
+    selectFirst(root.querySelector('select[formcontrolname=caseId]')!);
+    http.expectOne('/api/cases/7/documents').flush([]);
+    enter(root.querySelector('input[formcontrolname=summaryType]')!, 'Ejecutivo');
+    const generate = button(root, 'Generar con IA');
+    generate.click();
+    const first = http.expectOne({ method: 'POST', url: '/api/summaries' });
+    expect(first.request.body).toEqual({ caseId: 7, documentId: null, summaryType: 'Ejecutivo' });
+    first.flush({ message: 'IA no disponible' }, { status: 503, statusText: 'Unavailable' });
+    await fixture.whenStable();
+    expect(generate.disabled).toBe(false);
+    generate.click();
+    http
+      .expectOne({ method: 'POST', url: '/api/summaries' })
+      .flush({ ...summary, documentId: null, caseId: 7, content: 'Resumen generado' });
+    http.expectOne('/api/cases/7/documents').flush([]);
+    await fixture.whenStable();
+    expect(
+      root.querySelector<HTMLTextAreaElement>('textarea[formcontrolname=content]')!.value,
+    ).toBe('Resumen generado');
+  });
+
   it('registra, abre, revisa, filtra y elimina un borrador', async () => {
     const fixture = TestBed.createComponent(BorradorComponent);
     const http = TestBed.inject(HttpTestingController);
@@ -148,7 +213,7 @@ describe('Borradores y Resúmenes', () => {
     await fixture.whenStable();
     filter(fixture, 'status', 'Revisado').flush([{ draftId: 1 }]);
     await fixture.whenStable();
-    expect(root.querySelector('.record-card')?.textContent).toContain('Revisado');
+    expect(root.querySelector('.record-table tbody tr')?.textContent).toContain('Revisado');
     button(root, 'Eliminar').click();
     await fixture.whenStable();
     button(document.body.querySelector('mat-dialog-container')!, 'Eliminar').click();

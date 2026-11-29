@@ -199,3 +199,35 @@ summary {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.record-table-scroll {
+  overflow-x: auto;
+}
+
+.record-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--surface);
+  font-size: 0.85rem;
+}
+
+.record-table th,
+.record-table td {
+  text-align: start;
+  padding: 0.5rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.record-table th {
+  color: var(--muted);
+}
+
+.record-table tr.selected {
+  background: var(--primary-soft);
+}
+
+.record-table .record-card {
+  padding: 0.35rem;
+  border-color: transparent;
+  background: transparent;
+}

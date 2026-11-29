@@ -4,7 +4,7 @@ import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angu
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { of } from 'rxjs';
+import { finalize, of } from 'rxjs';
 import { DraftResponse } from '../../models/response/draft-response';
 import { BorradorService } from '../../services/borrador-service';
 import { CaseOption, LegalRecordSourceService } from '../../services/legal-record-source.service';
@@ -42,6 +42,8 @@ export class BorradorComponent {
   protected readonly caseError = signal('');
   protected readonly selected = signal<DraftResponse | null>(null);
   protected readonly editing = signal(false);
+  protected readonly generating = signal(false);
+  protected readonly generationValidation = signal(false);
   protected readonly search = signal('');
   protected readonly statuses = computed(() => [
     ...new Set([
@@ -56,7 +58,8 @@ export class BorradorComponent {
     caseId: this.fb.control<number | null>(null, Validators.required),
     title: this.fb.control('', [nonBlank, Validators.maxLength(255)]),
     status: this.fb.control('Borrador', [nonBlank, Validators.maxLength(50)]),
-    prompt: '',
+    prompt: this.fb.control('', Validators.maxLength(4000)),
+    draftType: this.fb.control('', Validators.maxLength(100)),
     content: this.fb.control('', nonBlank),
   });
 
@@ -93,7 +96,10 @@ export class BorradorComponent {
   }
 
   protected caseTitle(id: number) {
-    return this.cases().find((item) => item.caseId === id)?.title ?? this.i18n.t('records.caseFallback', { id });
+    return (
+      this.cases().find((item) => item.caseId === id)?.title ??
+      this.i18n.t('records.caseFallback', { id })
+    );
   }
 
   protected open(id: number) {
@@ -109,24 +115,53 @@ export class BorradorComponent {
     if (this.canLeave()) this.show(null);
   }
 
-  protected save(reviewed = false) {
+  protected save(reviewed = false, generate = false) {
+    if (this.workspace.busy()) return;
     this.form.markAllAsTouched();
-    const { caseId, title, content, prompt, status } = this.form.getRawValue();
-    if (this.form.invalid || caseId === null) return;
+    this.generationValidation.set(generate);
+    const { caseId, title, content, prompt, status, draftType } = this.form.getRawValue();
+    const fields = this.form.controls;
+    if (
+      caseId === null ||
+      (generate
+        ? this.selected() !== null ||
+          fields.title.invalid ||
+          fields.status.invalid ||
+          fields.prompt.invalid ||
+          fields.draftType.invalid ||
+          !draftType.trim() ||
+          !prompt.trim()
+        : this.form.invalid)
+    )
+      return;
 
+    const input = {
+      caseId,
+      title: title.trim(),
+      prompt: prompt.trim() || null,
+      status: reviewed ? 'Revisado' : status.trim(),
+    };
+    const id = this.selected()?.draftId;
+    const request = { ...input, content: content.trim() };
+    this.generating.set(generate);
     this.workspace.run(
-      this.api.save(this.selected()?.draftId ?? null, {
-        caseId,
-        title: title.trim(),
-        content: content.trim(),
-        prompt: prompt.trim() || null,
-        status: reviewed ? 'Revisado' : status.trim(),
-      }),
+      (generate
+        ? this.api.create({ ...input, draftType: draftType.trim() })
+        : id === undefined
+          ? this.api.create(request)
+          : this.api.update(id, request)
+      ).pipe(finalize(() => this.generating.set(false))),
       (draft) => {
         this.show(draft);
         this.workspace.saved(
           draft,
-          this.i18n.t(reviewed ? 'drafts.reviewedNotice' : 'drafts.savedNotice'),
+          this.i18n.t(
+            reviewed
+              ? 'drafts.reviewedNotice'
+              : generate
+                ? 'drafts.generatedNotice'
+                : 'drafts.savedNotice',
+          ),
         );
       },
       this.i18n.t('drafts.errSave'),
@@ -171,6 +206,7 @@ export class BorradorComponent {
   }
 
   protected reload() {
+    if (this.caseError()) this.loadCases();
     this.workspace.load(this.api.list());
   }
 
@@ -179,12 +215,14 @@ export class BorradorComponent {
   }
 
   private close() {
+    this.generationValidation.set(false);
     this.selected.set(null);
     this.editing.set(false);
     this.form.reset();
   }
 
   private show(draft: DraftResponse | null) {
+    this.generationValidation.set(false);
     this.workspace.feedback.set('');
     this.workspace.error.set('');
     this.selected.set(draft);
