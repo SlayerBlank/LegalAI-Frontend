@@ -5,7 +5,6 @@ import { provideRouter } from '@angular/router';
 import { SummaryResponse } from '../../../models/response/summary-response';
 import { ResumenesPorTipoComponent } from './resumenes-por-tipo';
 
-const LIST = '/api/summaries';
 const FILTER = '/api/summaries/filter';
 const CASES = '/api/cases';
 
@@ -47,7 +46,9 @@ describe('ResumenesPorTipoComponent (HU-138)', () => {
     const f = TestBed.createComponent(ResumenesPorTipoComponent);
     f.detectChanges();
     http.expectOne(CASES).flush([]);
-    http.expectOne(LIST).flush(rows);
+    const request = http.expectOne(FILTER);
+    expect(request.request.params.keys()).toEqual([]);
+    request.flush(rows);
     f.detectChanges();
     await f.whenStable();
     return f;
@@ -62,38 +63,43 @@ describe('ResumenesPorTipoComponent (HU-138)', () => {
     expect(f.nativeElement.querySelector('canvas')).not.toBeNull();
   });
 
-  it('CA-02: el filtro por fecha actualiza la agrupación', async () => {
+  it('CA-02: el filtro parcial por fecha consulta /filter', async () => {
     const f = await mount();
     const c = f.componentInstance;
     c.from.set('2026-11-10');
     c.apply();
-    http.expectOne(LIST).flush(summaries);
+    const request = http.expectOne((r) => r.url === FILTER);
+    expect(request.request.params.keys()).toEqual(['createdFrom']);
+    expect(request.request.params.get('createdFrom')).toBe('2026-11-10');
+    request.flush([summaries[2]]);
     expect(c.rows().map((r) => [r.label, r.count])).toEqual([['Técnico', 1]]);
   });
 
-  it('CA-02: con expediente y rango consulta /filter por cada tipo', async () => {
+  it('CA-02: agrupa también resúmenes que llegan asociados solo a un documento', async () => {
     const f = await mount();
     const c = f.componentInstance;
     c.caseId.set(10);
-    c.from.set('2026-11-01');
-    c.to.set('2026-11-30');
     c.apply();
-    const calls = http.match((r) => r.url === FILTER);
-    expect(calls.map((r) => r.request.params.get('summaryType')).sort()).toEqual([
-      'Ejecutivo',
-      'Técnico',
-    ]);
-    calls.forEach((call) =>
-      call.flush(
-        call.request.params.get('summaryType') === 'Ejecutivo'
-          ? [
-              { summaryId: 1, documentId: null, summaryType: 'Ejecutivo', content: '', createdAt: '' },
-              { summaryId: 2, documentId: null, summaryType: 'Ejecutivo', content: '', createdAt: '' },
-            ]
-          : [],
-      ),
-    );
+    const request = http.expectOne((r) => r.url === FILTER);
+    expect(request.request.params.keys()).toEqual(['caseId']);
+    request.flush([{ ...summaries[0], caseId: null, documentId: 22 }, summaries[1]]);
     expect(c.rows().map((r) => [r.label, r.count])).toEqual([['Ejecutivo', 2]]);
+  });
+
+  it('reintenta la misma consulta tras un error de la API', async () => {
+    const f = await mount();
+    const c = f.componentInstance;
+    c.to.set('2026-11-01');
+    c.apply();
+    http
+      .expectOne((r) => r.url === FILTER)
+      .flush(null, { status: 500, statusText: 'Server error' });
+    expect(c.query.status()).toBe('error');
+    c.query.retry();
+    const retry = http.expectOne((r) => r.url === FILTER);
+    expect(retry.request.params.get('createdTo')).toBe('2026-11-01');
+    retry.flush([summaries[0]]);
+    expect(c.query.status()).toBe('ready');
   });
 
   it('CA-03: sin resúmenes para los filtros muestra que no hay datos', async () => {
@@ -101,7 +107,7 @@ describe('ResumenesPorTipoComponent (HU-138)', () => {
     const c = f.componentInstance;
     c.from.set('2027-01-01');
     c.apply();
-    http.expectOne(LIST).flush(summaries);
+    http.expectOne((r) => r.url === FILTER).flush([]);
     f.detectChanges();
     expect(c.query.empty()).toBe(true);
     expect(f.nativeElement.textContent).toContain('No hay datos para los filtros seleccionados');
@@ -113,7 +119,7 @@ describe('ResumenesPorTipoComponent (HU-138)', () => {
     c.from.set('2026-12-01');
     c.to.set('2026-11-01');
     c.apply();
-    http.expectNone(LIST);
+    http.expectNone((r) => r.url === FILTER);
     expect(c.filterError()).toBe('reports.errRange');
   });
 });
