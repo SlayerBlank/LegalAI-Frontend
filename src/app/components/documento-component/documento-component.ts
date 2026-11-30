@@ -1,5 +1,21 @@
-import { ChangeDetectorRef, Component, DestroyRef, HostListener, OnInit, inject } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import {
+  ChangeDetectorRef,
+  Component,
+  DestroyRef,
+  ElementRef,
+  HostListener,
+  Injector,
+  OnInit,
+  afterNextRender,
+  inject,
+} from '@angular/core';
+import {
+  AbstractControl,
+  FormBuilder,
+  FormsModule,
+  ReactiveFormsModule,
+  ValidationErrors,
+} from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, finalize, forkJoin, map, of, switchMap } from 'rxjs';
@@ -28,10 +44,15 @@ import { ManagementDialogDirective } from '../../shared/management-dialog.direct
 import { I18N_PIPES } from '../../shared/i18n/i18n.pipes';
 import { I18nService } from '../../services/i18n.service';
 
+/** HU-144: el largo se mide sobre el texto recortado, que es el que se envía. */
+function maxCategoryLength(control: AbstractControl<string>): ValidationErrors | null {
+  return (control.value ?? '').trim().length > DOCUMENT_CATEGORY_MAX ? { categoryMax: true } : null;
+}
+
 @Component({
   selector: 'app-documento',
   standalone: true,
-  imports: [FormsModule, ManagementDialogDirective, ...I18N_PIPES],
+  imports: [FormsModule, ReactiveFormsModule, ManagementDialogDirective, ...I18N_PIPES],
   templateUrl: './documento-component.html',
   styleUrls: [
     '../../shared/management.css',
@@ -46,6 +67,9 @@ export class DocumentoComponent extends ManagementHttpState<DocumentResponse> im
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly destroy = inject(DestroyRef);
+  private readonly fb = inject(FormBuilder).nonNullable;
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
   readonly i18n = inject(I18nService);
 
   readonly categoryMax = DOCUMENT_CATEGORY_MAX;
@@ -61,6 +85,9 @@ export class DocumentoComponent extends ManagementHttpState<DocumentResponse> im
   uploadProgress: number | null = null;
   /** HU-97 (CA-03): documento que se está descargando, para que el botón lo indique. */
   downloadingId: number | null = null;
+
+  /** HU-144: formulario reactivo para editar la categoría del documento. */
+  readonly editForm = this.fb.group({ category: this.fb.control('', maxCategoryLength) });
 
   preparation: DocumentPreparationResponse | null = null;
   text: string | null = null;
@@ -479,6 +506,49 @@ export class DocumentoComponent extends ManagementHttpState<DocumentResponse> im
     this.router.navigate(['/documentos', doc.documentId, 'fragmentos']);
   }
 
+  // ---- Edición de la categoría (HU-144) --------------------------------------
+
+  openEdit(doc: DocumentResponse) {
+    if (this.busy || this.loading) return;
+    this.error = '';
+    this.notice = '';
+    this.editForm.reset({ category: doc.category ?? '' });
+    this.editing = doc;
+    this.cdr.markForCheck();
+    // HU-144: el foco va al campo de categoría, no al botón de cerrar.
+    afterNextRender(
+      () => this.host.nativeElement.querySelector<HTMLElement>('#edit-category')?.focus(),
+      {
+        injector: this.injector,
+      },
+    );
+  }
+
+  /** HU-144: cierra solo el formulario; el detalle, si estaba abierto, se conserva. */
+  closeEdit() {
+    if (this.busy) return;
+    this.editing = null;
+    this.error = '';
+  }
+
+  /** HU-144: CA-02 valida sin llamar a la API; CA-04 vacío se envía como null; CA-03 conserva lo escrito. */
+  saveEdit() {
+    const doc = this.editing;
+    this.editForm.markAllAsTouched();
+    if (!doc || this.editForm.invalid || this.busy) {
+      this.cdr.markForCheck();
+      return;
+    }
+    const category = this.editForm.controls.category.value.trim() || null;
+    const id = doc.documentId;
+    this.run(this.api.update(id, { category }), 'busy', (fresh) => {
+      this.replace(fresh);
+      if (this.selected?.documentId === id) this.selected = fresh;
+      this.editing = null;
+      this.notice = this.i18n.t('docs.updatedNotice');
+    });
+  }
+
   // ---- Eliminación ---------------------------------------------------------
 
   confirmRemove(doc: DocumentResponse) {
@@ -509,7 +579,8 @@ export class DocumentoComponent extends ManagementHttpState<DocumentResponse> im
   }
 
   @HostListener('document:keydown.escape') dismiss() {
-    this.close();
+    if (this.editing) this.closeEdit();
+    else this.close();
   }
 
   private replace(doc: DocumentResponse) {

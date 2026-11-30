@@ -218,3 +218,11 @@
   height: 0.5rem;
   accent-color: var(--primary, currentColor);
 }
+
+/* HU-144: mensaje de validación del formulario de edición */
+.field-error {
+  color: var(--bad);
+  font-size: 0.8rem;
+  margin: 0;
+  width: 100%;
+}
