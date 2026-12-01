@@ -61,9 +61,7 @@ describe('Management integration - isolated HTTP transport', () => {
   });
   afterEach(() => {
     // La columna Documentos de Clientes se prueba en cliente-document-count.spec.ts.
-    http
-      .match('/api/clients/document-count')
-      .forEach((req) => req.cancelled || req.flush([]));
+    http.match('/api/clients/document-count').forEach((req) => req.cancelled || req.flush([]));
     http.verify();
   });
   function clients(rows: ClientResponse[] = [client]) {
@@ -230,18 +228,16 @@ describe('Management integration - isolated HTTP transport', () => {
     it(`shows HTTP ${status} without mock fallback and resets loading`, () => {
       const f = TestBed.createComponent(ClienteComponent);
       f.detectChanges();
-      http
-        .expectOne('/api/clients')
-        .flush(
-          {
-            timestamp: '2026-11-17',
-            status,
-            error: 'Error',
-            message: 'Backend message',
-            path: '/api/clients',
-          },
-          { status, statusText: 'Error' },
-        );
+      http.expectOne('/api/clients').flush(
+        {
+          timestamp: '2026-11-17',
+          status,
+          error: 'Error',
+          message: 'Backend message',
+          path: '/api/clients',
+        },
+        { status, statusText: 'Error' },
+      );
       expect(f.componentInstance.error).toContain(`${status}: Backend message`);
       expect(f.componentInstance.clients).toHaveLength(0);
       expect(f.componentInstance.loading).toBe(false);
@@ -276,10 +272,11 @@ describe('Management integration - isolated HTTP transport', () => {
     const c = f.componentInstance;
     c.openForm(user);
     http.expectOne('/api/users/72').flush(user);
+    http.expectOne('/api/roles').flush([role, otherRole]);
     await f.whenStable();
     const email = f.nativeElement.querySelector('input[name="email"]');
     expect(email.readOnly).toBe(true);
-    expect(f.nativeElement.querySelector('select[name="roleId"]')).toBeNull();
+    expect(f.nativeElement.querySelector('select[name="roleId"]')).not.toBeNull();
     expect(f.nativeElement.querySelector('select[name="status"]')).toBeNull();
     c.editing!.fullName = 'Updated name';
     c.save();

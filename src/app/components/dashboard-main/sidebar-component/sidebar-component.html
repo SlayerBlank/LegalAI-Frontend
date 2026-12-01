@@ -69,8 +69,8 @@
               ariaCurrentWhenActive="page"
               (click)="closeRequested.emit()"
               ><app-workspace-icon [name]="link.icon" /><span>{{
-              link.titleKey ? (link.titleKey | t) : link.title
-            }}</span></a
+                link.titleKey ? (link.titleKey | t) : link.title
+              }}</span></a
             >
           }
         </div>
@@ -107,9 +107,11 @@
         <span>{{
           user.roleName === 'ADMIN'
             ? ('sidebar.roleAdmin' | t)
-            : user.roleName === 'USER'
-              ? ('sidebar.roleUser' | t)
-              : user.roleName
+            : user.roleName === 'LAWYER'
+              ? ('sidebar.roleLawyer' | t)
+              : user.roleName === 'USER'
+                ? ('sidebar.roleUser' | t)
+                : user.roleName
         }}</span
         ><span aria-hidden="true">·</span
         ><button type="button" (click)="logout()">{{ 'sidebar.logout' | t }}</button>

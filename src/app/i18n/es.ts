@@ -63,7 +63,8 @@ export const ES = {
   'stageReason.CHUNKS_REQUIRED': 'El texto ya se extrajo, pero aún no se dividió en fragmentos.',
   'stageReason.EMBEDDINGS_REQUIRED':
     'Hay fragmentos sin embedding: la IA todavía no puede buscar en todo el documento.',
-  'stageReason.EMBEDDINGS_UNAVAILABLE': 'El servicio de embeddings del servidor no está disponible.',
+  'stageReason.EMBEDDINGS_UNAVAILABLE':
+    'El servicio de embeddings del servidor no está disponible.',
 
   // Documentos
   'docs.title': 'Documentos',
@@ -429,13 +430,15 @@ export const ES = {
   'queries.viewCases': 'Ver expedientes',
   'queries.sessionsTitle': 'Sesiones de IA por expediente',
   'queries.sessionsCaption': 'Cantidad de sesiones de chat de cada expediente, de mayor a menor',
-  'queries.sessionsEmpty': 'Aún no tienes expedientes. Cuando los crees, verás aquí sus sesiones de chat.',
+  'queries.sessionsEmpty':
+    'Aún no tienes expedientes. Cuando los crees, verás aquí sus sesiones de chat.',
   'queries.colCase': 'Expediente',
   'queries.colSessions': 'Sesiones',
   'queries.viewClients': 'Ver clientes',
   'queries.documentsTitle': 'Documentos por cliente',
   'queries.documentsCaption': 'Cantidad de documentos asociados a cada cliente, de mayor a menor',
-  'queries.documentsEmpty': 'Aún no tienes clientes. Cuando los registres, verás aquí sus documentos.',
+  'queries.documentsEmpty':
+    'Aún no tienes clientes. Cuando los registres, verás aquí sus documentos.',
   'queries.colClient': 'Cliente',
   'queries.colDocuments': 'Documentos',
 
@@ -443,7 +446,8 @@ export const ES = {
   'reports.nav': 'Reportes',
   'reports.title': 'Reportes',
   'reports.indexEyebrow': 'Análisis',
-  'reports.subtitle': 'Gráficos con la actividad de tus clientes, expedientes, documentos y del asistente de IA. Cada reporte incluye una tabla con sus datos.',
+  'reports.subtitle':
+    'Gráficos con la actividad de tus clientes, expedientes, documentos y del asistente de IA. Cada reporte incluye una tabla con sus datos.',
   'reports.adminOnly': 'Solo ADMIN',
   'reports.chart.bar': 'Gráfico de barras',
   'reports.chart.doughnut': 'Gráfico circular',
@@ -499,42 +503,52 @@ export const ES = {
   'reports.colEvents': 'Eventos',
   'reports.r134.title': 'Visualizar reporte de sesiones de chat por expediente',
   'reports.r134.card': 'Qué expedientes concentran más consultas al asistente de IA.',
-  'reports.r134.description': 'Cantidad de sesiones de chat de cada expediente, para identificar en qué casos se ha consultado más a la IA.',
+  'reports.r134.description':
+    'Cantidad de sesiones de chat de cada expediente, para identificar en qué casos se ha consultado más a la IA.',
   'reports.r134.caption': 'Sesiones de chat por expediente, de mayor a menor',
   'reports.r134.empty': 'No hay datos: todavía no hay sesiones de chat en tus expedientes.',
   'reports.r135.title': 'Visualizar reporte de documentos por cliente',
   'reports.r135.card': 'Qué clientes concentran más documentación.',
-  'reports.r135.description': 'Cantidad de documentos de cada cliente, para conocer qué clientes concentran más documentación.',
+  'reports.r135.description':
+    'Cantidad de documentos de cada cliente, para conocer qué clientes concentran más documentación.',
   'reports.r135.caption': 'Documentos por cliente, de mayor a menor',
   'reports.r135.empty': 'No hay datos: tus clientes todavía no tienen documentos.',
   'reports.r136.title': 'Visualizar reporte de expedientes abiertos por abogado',
   'reports.r136.card': 'Carga de trabajo: expedientes abiertos de cada abogado responsable.',
-  'reports.r136.description': 'Expedientes abiertos agrupados por abogado responsable, con el detalle de cada expediente.',
+  'reports.r136.description':
+    'Expedientes abiertos agrupados por abogado responsable, con el detalle de cada expediente.',
   'reports.r136.caption': 'Expedientes abiertos por abogado',
   'reports.r136.empty': 'No hay datos: no tienes expedientes abiertos.',
   'reports.r136.noLawyer': 'Sin abogado asignado',
   'reports.r136.detailTitle': 'Detalle de expedientes abiertos',
   'reports.r137.title': 'Visualizar reporte de borradores por estado',
-  'reports.r137.card': 'Seguimiento de escritos pendientes, por expediente y fecha de modificación.',
-  'reports.r137.description': 'Borradores agrupados por estado. Filtra por expediente y rango de fecha de modificación.',
+  'reports.r137.card':
+    'Seguimiento de escritos pendientes, por expediente y fecha de modificación.',
+  'reports.r137.description':
+    'Borradores agrupados por estado. Filtra por expediente y rango de fecha de modificación.',
   'reports.r137.caption': 'Borradores por estado',
   'reports.r138.title': 'Visualizar reporte de resúmenes por tipo',
   'reports.r138.card': 'Qué tipo de resumen usas más, por expediente y fecha de creación.',
-  'reports.r138.description': 'Resúmenes agrupados por tipo. Filtra por expediente y rango de fecha de creación.',
+  'reports.r138.description':
+    'Resúmenes agrupados por tipo. Filtra por expediente y rango de fecha de creación.',
   'reports.r138.caption': 'Resúmenes por tipo, de mayor a menor',
   'reports.r139.title': 'Visualizar reporte de expedientes por estado',
   'reports.r139.card': 'Avance de tu cartera de casos según la fecha de apertura.',
-  'reports.r139.description': 'Tus expedientes agrupados por estado dentro de un rango de fechas de apertura.',
+  'reports.r139.description':
+    'Tus expedientes agrupados por estado dentro de un rango de fechas de apertura.',
   'reports.r139.caption': 'Expedientes por estado',
   'reports.r140.title': 'Visualizar reporte de documentos pendientes de revisión',
   'reports.r140.card': 'Documentos subidos, en proceso o con error, para priorizar su revisión.',
-  'reports.r140.description': 'Tus documentos pendientes de revisión agrupados por estado de procesamiento, con su expediente.',
+  'reports.r140.description':
+    'Tus documentos pendientes de revisión agrupados por estado de procesamiento, con su expediente.',
   'reports.r140.caption': 'Documentos pendientes por estado de procesamiento',
   'reports.r140.empty': 'No tienes documentos pendientes de revisión.',
   'reports.r140.detailTitle': 'Documentos pendientes',
   'reports.r141.title': 'Visualizar reporte de expedientes de un cliente por estado',
-  'reports.r141.card': 'Situación de un cliente: sus expedientes por estado en un rango de apertura.',
-  'reports.r141.description': 'Selecciona un cliente y un rango de fechas de apertura para ver sus expedientes por estado.',
+  'reports.r141.card':
+    'Situación de un cliente: sus expedientes por estado en un rango de apertura.',
+  'reports.r141.description':
+    'Selecciona un cliente y un rango de fechas de apertura para ver sus expedientes por estado.',
   'reports.r141.caption': 'Expedientes del cliente por estado',
   'reports.r141.empty': 'No hay datos: el cliente no tiene expedientes en ese rango.',
   'reports.r141.idle': 'Selecciona un cliente y un rango de fechas, y pulsa Consultar.',
@@ -542,12 +556,14 @@ export const ES = {
   'reports.r141.clientsError': 'No se pudo cargar la lista de clientes.',
   'reports.r142.title': 'Visualizar reporte de actividad de sesiones de chat',
   'reports.r142.card': 'Cómo usas el asistente de IA a lo largo del tiempo.',
-  'reports.r142.description': 'Sesiones de chat por día de última actividad. Filtra por expediente.',
+  'reports.r142.description':
+    'Sesiones de chat por día de última actividad. Filtra por expediente.',
   'reports.r142.caption': 'Sesiones por día de última actividad, del más reciente al más antiguo',
   'reports.r142.empty': 'No hay datos: todavía no tienes sesiones de chat.',
   'reports.r143.title': 'Visualizar reporte de auditoría por acción',
   'reports.r143.card': 'Eventos de auditoría por acción, con al menos dos filtros.',
-  'reports.r143.description': 'Eventos de auditoría agrupados por acción. Combina al menos dos criterios: usuario, acción, tipo de entidad o fechas.',
+  'reports.r143.description':
+    'Eventos de auditoría agrupados por acción. Combina al menos dos criterios: usuario, acción, tipo de entidad o fechas.',
   'reports.r143.caption': 'Eventos de auditoría por acción, de mayor a menor',
   'reports.r143.idle': 'Elige al menos dos filtros y pulsa Consultar.',
   'reports.r143.errMinFilters': 'Se requieren al menos dos criterios de búsqueda.',
@@ -629,10 +645,12 @@ export const ES = {
   'home.agendaEmptyTitle': 'Tu agenda, en este espacio.',
   'home.agendaEmptyText': 'Próximamente podrás consultar tus eventos y citas del día.',
   'home.tasksEmptyTitle': 'Un lugar para el siguiente paso.',
-  'home.tasksEmptyText': 'Organiza tus próximos pasos. El seguimiento de tareas estará disponible próximamente.',
+  'home.tasksEmptyText':
+    'Organiza tus próximos pasos. El seguimiento de tareas estará disponible próximamente.',
   'home.activityTitle': 'Actividad reciente',
   'home.activityEmptyTitle': 'El contexto de lo que cambia.',
-  'home.activityEmptyText': 'Aquí podrás seguir los cambios de tu espacio de trabajo. Esta vista estará disponible próximamente.',
+  'home.activityEmptyText':
+    'Aquí podrás seguir los cambios de tu espacio de trabajo. Esta vista estará disponible próximamente.',
   'home.goToAudit': 'Ir al módulo de auditoría',
   'home.caseStatusTitle': 'Expedientes por estado',
   'home.caseStatusSoon': 'El resumen por estado estará disponible próximamente.',
@@ -645,7 +663,8 @@ export const ES = {
   'home.aiEyebrow': 'ASISTENCIA INTELIGENTE',
   'home.aiTitle1': 'Una segunda lectura,',
   'home.aiTitle2': 'a tu disposición.',
-  'home.aiText': 'Reúne el contexto, contrasta las fuentes y prepara tus próximos pasos. La IA propone; tu criterio profesional decide.',
+  'home.aiText':
+    'Reúne el contexto, contrasta las fuentes y prepara tus próximos pasos. La IA propone; tu criterio profesional decide.',
   'home.aiExplore': 'Explorar la asistencia IA',
   'home.aiProgressive': 'Las herramientas se incorporan de forma progresiva.',
   // Parte pública: encabezado, marco de acceso y página 404
@@ -682,9 +701,12 @@ export const ES = {
   'notFound.eyebrow': 'FUERA DE RUTA, NO SIN SALIDA',
   'notFound.title1': 'Este asunto no está',
   'notFound.title2': 'en esta dirección.',
-  'notFound.description': 'No encontramos la página que buscas. Puede que la dirección haya cambiado o que el enlace ya no esté disponible.',
-  'notFound.noteSession': 'El inicio te lleva a la Landing Page. Para volver a tu espacio de trabajo, accede al Dashboard.',
-  'notFound.noteGuest': 'El inicio te lleva a la Landing Page. Para volver a tu espacio de trabajo, inicia sesión.',
+  'notFound.description':
+    'No encontramos la página que buscas. Puede que la dirección haya cambiado o que el enlace ya no esté disponible.',
+  'notFound.noteSession':
+    'El inicio te lleva a la Landing Page. Para volver a tu espacio de trabajo, accede al Dashboard.',
+  'notFound.noteGuest':
+    'El inicio te lleva a la Landing Page. Para volver a tu espacio de trabajo, inicia sesión.',
   'notFound.cardLabel': 'Error 404, referencia no localizada',
   'notFound.cardTitle': 'Referencia no localizada',
   'notFound.cardText': 'Revisa la dirección e inténtalo de nuevo.',
@@ -725,7 +747,8 @@ export const ES = {
   'login.firstTime': '¿Es tu primera vez en LegalAI?',
   'login.createAccount': 'Crea una cuenta',
   'login.securityTitle': 'Un espacio privado, una sesión personal.',
-  'login.securityText': 'Clientes, expedientes y documentos requieren autenticación. Cierra la sesión si utilizas un equipo compartido.',
+  'login.securityText':
+    'Clientes, expedientes y documentos requieren autenticación. Cierra la sesión si utilizas un equipo compartido.',
   'login.errorFallback': 'No fue posible iniciar sesión.',
   'register.eyebrow': 'EMPIEZA CON LO ESENCIAL',
   'register.title': 'Crea tu cuenta.',
@@ -734,7 +757,8 @@ export const ES = {
   'register.fullName': 'Nombre completo',
   'register.nameError': 'El nombre es obligatorio y admite hasta 150 caracteres.',
   'register.emailError': 'Introduce un correo válido de hasta 150 caracteres.',
-  'register.passwordNote': '{bytes} / 72 bytes UTF-8 · Mínimo 8 caracteres. Algunos caracteres ocupan varios bytes.',
+  'register.passwordNote':
+    '{bytes} / 72 bytes UTF-8 · Mínimo 8 caracteres. Algunos caracteres ocupan varios bytes.',
   'register.passwordMaxBytes': 'La contraseña no puede superar 72 bytes UTF-8.',
   'register.passwordMin': 'La contraseña debe tener al menos 8 caracteres.',
   'register.passwordMax': 'La contraseña no puede superar 100 caracteres.',
@@ -745,7 +769,8 @@ export const ES = {
   'register.show': 'Mostrar',
   'register.confirmRequired': 'Confirma tu contraseña.',
   'register.mismatch': 'Las contraseñas no coinciden.',
-  'register.guidance': 'No compartas tus credenciales. Tu contraseña no puede superar 72 bytes UTF-8.',
+  'register.guidance':
+    'No compartas tus credenciales. Tu contraseña no puede superar 72 bytes UTF-8.',
   'register.loadingTitle': 'Creando tu cuenta…',
   'register.loadingText': 'Estamos procesando tu solicitud.',
   'register.errorTitle': 'No se pudo crear la cuenta',
@@ -753,8 +778,10 @@ export const ES = {
   'register.readyText': 'Al completar el registro, entrarás al Dashboard.',
   'register.incompleteText': 'Completa tus datos y confirma la contraseña para continuar.',
   'register.submit': 'Crear cuenta y entrar →',
-  'register.legal': 'Al crear tu cuenta, aceptas las Condiciones y confirmas que has leído la Política de privacidad.',
-  'register.legalPending': 'Documentos legales pendientes de publicación y revisión antes del despliegue público.',
+  'register.legal':
+    'Al crear tu cuenta, aceptas las Condiciones y confirmas que has leído la Política de privacidad.',
+  'register.legalPending':
+    'Documentos legales pendientes de publicación y revisión antes del despliegue público.',
   'register.haveAccount': '¿Ya tienes cuenta?',
   'register.login': 'Inicia sesión',
   'register.errorFallback': 'No fue posible completar el registro.',
@@ -785,7 +812,8 @@ export const ES = {
   'landing.previewDoc2': 'Demanda inicial.docx',
   'landing.previewDoc3': 'Anexo de comunicaciones.pdf',
   'landing.insightTitle': 'Lo relevante, a la vista',
-  'landing.insightText': 'El contrato establece un plazo de 30 días para subsanar el incumplimiento.',
+  'landing.insightText':
+    'El contrato establece un plazo de 30 días para subsanar el incumplimiento.',
   'landing.insightSource': 'Fuente: Contrato, p. 4 · Revisar propuesta.',
   'landing.caption1': 'Un contexto compartido',
   'landing.caption2': 'Documentación conectada',
@@ -793,24 +821,29 @@ export const ES = {
   'landing.platformEyebrow': '01 / EL DESPACHO, EN ORDEN',
   'landing.platformTitle1': 'Menos piezas sueltas.',
   'landing.platformTitle2': 'Más visión de conjunto.',
-  'landing.platformText1': 'Cada asunto tiene su historia. LegalAI conecta las personas, los documentos y las tareas que necesitas para entenderla.',
+  'landing.platformText1':
+    'Cada asunto tiene su historia. LegalAI conecta las personas, los documentos y las tareas que necesitas para entenderla.',
   'landing.platformText2': 'De la primera consulta al cierre del expediente, sin perder el hilo.',
   'landing.featuresTitle': 'Una base sólida para cada asunto.',
   'landing.featuresEyebrow': 'GESTIÓN CENTRALIZADA',
   'landing.feature1Title': 'Clientes con contexto',
-  'landing.feature1Text': 'Datos de contacto, asuntos vinculados y una historia de relación siempre accesible.',
+  'landing.feature1Text':
+    'Datos de contacto, asuntos vinculados y una historia de relación siempre accesible.',
   'landing.feature1Link': 'Directorio y búsqueda',
   'landing.feature2Title': 'Expedientes en movimiento',
-  'landing.feature2Text': 'Estados, responsables y próximos pasos para saber qué necesita tu atención.',
+  'landing.feature2Text':
+    'Estados, responsables y próximos pasos para saber qué necesita tu atención.',
   'landing.feature2Link': 'Seguimiento del asunto',
   'landing.feature3Title': 'Documentos localizables',
-  'landing.feature3Text': 'Una biblioteca con versiones, metadatos y vínculos al expediente correspondiente.',
+  'landing.feature3Text':
+    'Una biblioteca con versiones, metadatos y vínculos al expediente correspondiente.',
   'landing.feature3Link': 'Biblioteca compartida',
   'landing.aiEyebrow': '02 / INTELIGENCIA QUE ACOMPAÑA',
   'landing.aiTitle1': 'Un punto de partida.',
   'landing.aiTitle2': 'Nunca la última',
   'landing.aiTitle3': 'palabra.',
-  'landing.aiText': 'Consulta tus documentos, prepara borradores, extrae síntesis y organiza citaciones. Recibe propuestas que puedes contrastar, editar y hacer tuyas.',
+  'landing.aiText':
+    'Consulta tus documentos, prepara borradores, extrae síntesis y organiza citaciones. Recibe propuestas que puedes contrastar, editar y hacer tuyas.',
   'landing.aiExampleLabel': 'Ejemplo ilustrativo de resumen IA',
   'landing.aiExamplePill': 'Resumen IA',
   'landing.aiExamplePending': 'Pendiente de revisión',
@@ -819,7 +852,8 @@ export const ES = {
   'landing.aiExample1': 'Objeto: prestación de servicios de consultoría.',
   'landing.aiExample2': 'Plazo: 12 meses desde la firma.',
   'landing.aiExample3': 'Revisar: condiciones de resolución anticipada.',
-  'landing.aiExampleDisclaimer': 'Verifica cada conclusión en el documento original. La propuesta no constituye asesoramiento jurídico.',
+  'landing.aiExampleDisclaimer':
+    'Verifica cada conclusión en el documento original. La propuesta no constituye asesoramiento jurídico.',
   'landing.workflowEyebrow': '03 / DE LA INFORMACIÓN A LA ACCIÓN',
   'landing.workflowTitle': 'Tu forma de trabajar. Mejor conectada.',
   'landing.step1Title': 'Reúne el contexto',
@@ -843,13 +877,17 @@ export const ES = {
   'landing.faqTitle2': 'Desde el principio.',
   'landing.faqIntro': 'Lo esencial sobre tu cuenta y la asistencia jurídica con IA.',
   'landing.faq1Q': '¿La IA sustituye la revisión profesional?',
-  'landing.faq1A': 'No. Sus resultados son propuestas. Debes revisar el contenido y contrastar las fuentes antes de utilizarlo.',
+  'landing.faq1A':
+    'No. Sus resultados son propuestas. Debes revisar el contenido y contrastar las fuentes antes de utilizarlo.',
   'landing.faq2Q': '¿Qué ocurre al crear mi cuenta?',
-  'landing.faq2A': 'Accedes al Dashboard. Los permisos de los usuarios se gestionan desde la administración, no en el registro.',
+  'landing.faq2A':
+    'Accedes al Dashboard. Los permisos de los usuarios se gestionan desde la administración, no en el registro.',
   'landing.faq3Q': '¿Puedo cambiar la apariencia?',
-  'landing.faq3A': 'Sí. Elige Claro, Oscuro o Sistema. Tu preferencia se conserva; sin una elección, se aplica la del sistema.',
+  'landing.faq3A':
+    'Sí. Elige Claro, Oscuro o Sistema. Tu preferencia se conserva; sin una elección, se aplica la del sistema.',
   'landing.faq4Q': '¿Clientes y usuarios son lo mismo?',
-  'landing.faq4A': 'No. Los clientes son personas o entidades del despacho. Los usuarios son quienes acceden a la plataforma.',
+  'landing.faq4A':
+    'No. Los clientes son personas o entidades del despacho. Los usuarios son quienes acceden a la plataforma.',
   'landing.ctaTitle1': 'El siguiente paso de tu despacho,',
   'landing.ctaTitle2': 'con una perspectiva más clara.',
   'landing.ctaText': 'Empieza por lo esencial: un espacio para todo tu trabajo jurídico.',
@@ -858,7 +896,8 @@ export const ES = {
   'landing.pendingInfo': 'Información pendiente',
   'landing.pending': '(pendiente)',
   'landing.contact': 'Contacto',
-  'landing.footerPending': 'Información de privacidad, condiciones y contacto pendiente de publicación.',
+  'landing.footerPending':
+    'Información de privacidad, condiciones y contacto pendiente de publicación.',
   // Clientes y textos comunes de gestión
   'common.edit': 'Editar',
   'common.notRegistered': 'Sin registrar',
@@ -889,14 +928,16 @@ export const ES = {
   'clients.email': 'Correo electrónico',
   'clients.phone': 'Teléfono',
   'clients.address': 'Dirección',
-  'clients.formHint': 'Los cambios se guardan en el servidor. Los campos sin asterisco son opcionales.',
+  'clients.formHint':
+    'Los cambios se guardan en el servidor. Los campos sin asterisco son opcionales.',
   'clients.save': 'Guardar cliente',
   'clients.detailTitle': 'Detalle del cliente',
   'clients.emailShort': 'Correo',
   'clients.casesTitle': 'Expedientes asociados',
   'clients.noCases': 'No hay expedientes asociados.',
   'clients.deleteTitle': '¿Eliminar cliente?',
-  'clients.deleteText': 'Se eliminará a {name} del servidor. No se eliminarán expedientes asociados; si existen restricciones, se mostrará el error del servidor.',
+  'clients.deleteText':
+    'Se eliminará a {name} del servidor. No se eliminarán expedientes asociados; si existen restricciones, se mostrará el error del servidor.',
   'clients.deleteSubmit': 'Eliminar cliente',
   'clients.savedNotice': 'Cliente guardado correctamente.',
   'clients.deletedNotice': 'Cliente eliminado correctamente.',
@@ -909,7 +950,8 @@ export const ES = {
   'roles.new': '+ Nuevo rol',
   'roles.newTitle': 'Nuevo rol',
   'roles.loading': 'Cargando roles...',
-  'roles.usersUnavailable': 'No fue posible cargar los usuarios. Los conteos no están disponibles; se bloquea renombrar o eliminar roles hasta poder verificar sus asociaciones.',
+  'roles.usersUnavailable':
+    'No fue posible cargar los usuarios. Los conteos no están disponibles; se bloquea renombrar o eliminar roles hasta poder verificar sus asociaciones.',
   'roles.select': 'Seleccionar rol',
   'roles.countUnavailable': 'Conteo no disponible',
   'roles.assignedUsers': '{count} usuarios asignados',
@@ -917,7 +959,8 @@ export const ES = {
   'roles.empty': 'No hay roles registrados.',
   'roles.edit': 'Editar rol',
   'roles.matrixTitle': 'Matriz informativa de acceso',
-  'roles.matrixText': 'Reglas verificadas en el servidor. Esta pantalla no permite modificar permisos.',
+  'roles.matrixText':
+    'Reglas verificadas en el servidor. Esta pantalla no permite modificar permisos.',
   'roles.colResource': 'Recurso',
   'roles.colRequirement': 'Requisito',
   'roles.permProfile': 'Perfil propio: GET /api/users/me',
@@ -928,22 +971,26 @@ export const ES = {
   'roles.reqActive': 'Usuario activo autenticado',
   'roles.reqOwner': 'Usuario activo autenticado y propietario',
   'roles.reqAdmin': 'ROLE_ADMIN',
-  'roles.hint': 'Un rol nuevo no recibe acceso administrativo. Los permisos dependen de las reglas configuradas en el servidor. ADMIN y USER no pueden renombrarse ni eliminarse. Los roles asignados solo admiten cambiar su descripción.',
+  'roles.hint':
+    'Un rol nuevo no recibe acceso administrativo. Los permisos dependen de las reglas configuradas en el servidor. ADMIN y LAWYER no pueden renombrarse ni eliminarse. Los roles asignados solo admiten cambiar su descripción.',
   'roles.detailTitle': 'Detalle del rol',
   'roles.name': 'Nombre',
   'roles.description': 'Descripción',
   'roles.usersAssigned': 'Usuarios asignados',
   'roles.countNote': 'El conteo incluye cuentas inactivas.',
   'roles.nameRequired': 'Nombre del rol *',
-  'roles.nameHint': 'Sin prefijo ROLE_. Se normaliza a mayúsculas. Los roles fundamentales y asignados conservan su nombre.',
+  'roles.nameHint':
+    'Sin prefijo ROLE_. Se normaliza a mayúsculas. Los roles fundamentales y asignados conservan su nombre.',
   'roles.createHint': 'Crear un rol no lo asigna a usuarios ni configura permisos.',
   'roles.saving': 'Guardando rol...',
   'roles.save': 'Guardar rol',
   'roles.deleteTitle': '¿Eliminar rol?',
-  'roles.deleteText': 'Se eliminará el rol {name}. El servidor rechazará la operación si está asignado o protegido. No se eliminan usuarios.',
+  'roles.deleteText':
+    'Se eliminará el rol {name}. El servidor rechazará la operación si está asignado o protegido. No se eliminan usuarios.',
   'roles.deleting': 'Eliminando rol...',
   'roles.deleteSubmit': 'Eliminar rol',
-  'roles.savedNotice': 'Rol guardado correctamente. Sus accesos dependen de las reglas del servidor.',
+  'roles.savedNotice':
+    'Rol guardado correctamente. Sus accesos dependen de las reglas del servidor.',
   'roles.deletedNotice': 'Rol eliminado correctamente.',
   // Gestión de usuarios
   'users.title': 'Gestión de usuarios',
@@ -974,10 +1021,11 @@ export const ES = {
   'users.edit': 'Editar usuario',
   'users.fullName': 'Nombre completo',
   'users.emailLong': 'Correo electrónico',
-  'users.editHint': 'Solo se permite cambiar el nombre. El correo es la identidad de acceso; no hay operaciones para cambiar rol o estado desde este formulario.',
+  'users.editHint': 'Puedes cambiar el nombre y el rol. El correo y el estado son de solo lectura.',
   'users.save': 'Guardar cambios',
   'users.deactivateTitle': '¿Desactivar usuario?',
-  'users.deactivateText': 'Se desactivará la cuenta de {name}. Se conservan sus datos y su correo; su token dejará de autenticar. No hay operación de reactivación disponible.',
+  'users.deactivateText':
+    'Se desactivará la cuenta de {name}. Se conservan sus datos y su correo; su token dejará de autenticar. No hay operación de reactivación disponible.',
   'users.deactivateSubmit': 'Desactivar usuario',
   'users.updatedNotice': 'Usuario actualizado correctamente.',
   'users.deactivatedNotice': 'Usuario desactivado correctamente.',
@@ -1038,11 +1086,13 @@ export const ES = {
   'summaries.typeLabel': 'Tipo de resumen',
   'summaries.processing': 'Procesando resúmenes',
   'summaries.prepare': 'Preparar una síntesis',
-  'summaries.createCaseFirst': 'Crea primero un expediente con esta cuenta para guardar una síntesis.',
+  'summaries.createCaseFirst':
+    'Crea primero un expediente con esta cuenta para guardar una síntesis.',
   'summaries.document': 'Documento',
   'summaries.loadingDocuments': 'Cargando documentos…',
   'summaries.noDocument': 'Sin documento',
-  'summaries.sourceHint': 'Puedes guardar una síntesis del expediente completo o vincularla a un documento.',
+  'summaries.sourceHint':
+    'Puedes guardar una síntesis del expediente completo o vincularla a un documento.',
   'summaries.typePlaceholder': 'Por ejemplo, Ejecutivo',
   'summaries.recent': 'Síntesis recientes',
   'summaries.emptyFiltered': 'No hay resúmenes para esos filtros.',
@@ -1098,7 +1148,8 @@ export const ES = {
   'cites.documentDeleted': 'Documento eliminado',
   'cites.notAvailable': 'No disponible',
   'cites.empty': 'No hay referencias para esta respuesta o los filtros no devolvieron resultados.',
-  'cites.hint': 'Son fragmentos documentales consultados por el RAG, no citas verificadas de normas o jurisprudencia. relevanceScore equivale a 1 − distancia coseno; no es una medida de confianza. El backend no proporciona páginas en este recurso.',
+  'cites.hint':
+    'Son fragmentos documentales consultados por el RAG, no citas verificadas de normas o jurisprudencia. relevanceScore equivale a 1 − distancia coseno; no es una medida de confianza. El backend no proporciona páginas en este recurso.',
   'cites.errSelect': 'Selecciona una sesión y una respuesta del asistente.',
   // Mensajes de error comunes
   'errors.generic': 'No se pudo completar la operación.',
@@ -1110,7 +1161,29 @@ export const ES = {
   'errors.409': 'El recurso está en uso o existe un conflicto.',
   'errors.500': 'El servidor no pudo completar la operación.',
   'errors.conflict': 'Conflicto (409): {message}',
-  'errors.serverDown': 'No fue posible conectar con el servidor. Revisa que Spring Boot esté ejecutándose.',
+  'errors.serverDown':
+    'No fue posible conectar con el servidor. Revisa que Spring Boot esté ejecutándose.',
   'errors.badCredentials': 'Las credenciales no son válidas.',
   'errors.forbidden': 'No tienes permisos para realizar esta operación.',
+  'sidebar.roleLawyer': 'Abogado (LAWYER)',
+  'users.new': 'Nuevo usuario',
+  'users.createSubmit': 'Crear usuario',
+  'users.createdNotice': 'Usuario creado. La sesión administrativa se conserva.',
+  'users.currentRole': 'Rol actual',
+  'users.selectRole': 'Seleccionar rol',
+  'users.ownRole': 'No puedes modificar tu propio rol.',
+  'users.confirmRole': 'Confirmo el cambio de rol y de permisos de este usuario.',
+  'users.partialSave': 'El nombre se guardó, pero el cambio de rol no se confirmó.',
+  'users.reloadRequired': 'No se pudo recargar el estado real. Recarga antes de volver a guardar.',
+  'users.reloaded': 'Se recargaron los datos del servidor; revisa los valores antes de reintentar.',
+  'users.invalidCreate':
+    'Revisa nombre, correo, contraseña, confirmación y rol. La contraseña debe tener de 8 a 100 caracteres y no superar 72 bytes UTF-8.',
+  'users.password': 'Contraseña',
+  'users.confirmPassword': 'Confirmar contraseña',
+  'users.showPassword': 'Mostrar',
+  'users.hidePassword': 'Ocultar',
+  'users.passwordHint':
+    'Entre 8 y 100 caracteres, máximo 72 bytes UTF-8. No se eliminan espacios de la contraseña.',
+  'users.passwordMismatch': 'Las contraseñas no coinciden.',
+  'users.noRoles': 'No hay roles disponibles. Recarga el catálogo.',
 } as const;

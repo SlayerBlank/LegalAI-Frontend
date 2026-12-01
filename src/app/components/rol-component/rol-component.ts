@@ -59,7 +59,7 @@ export class RolComponent extends ManagementHttpState<RoleResponse> implements O
     return this.users === null ? null : this.users.filter((u) => u.roleId === role.roleId).length;
   }
   fundamental(role: RoleResponse) {
-    return ['ADMIN', 'USER'].includes(role.name.toUpperCase());
+    return ['ADMIN', 'LAWYER'].includes(role.name.toUpperCase());
   }
   lockedName(role: RoleResponse) {
     return !!role.roleId && (this.fundamental(role) || this.count(role) !== 0);
