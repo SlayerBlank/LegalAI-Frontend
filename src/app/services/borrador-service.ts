@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { map } from 'rxjs';
 import { API_BASE_URL } from '../core/http/api.config';
@@ -20,21 +20,30 @@ export class BorradorService {
     );
   }
 
-  /** GET /api/drafts/filter: el backend exige expediente, estado y ambas fechas. */
-  filterRecords(caseId: number, status: string, updatedFrom: string, updatedTo: string) {
-    return this.http.get<DraftFilterResponse[]>(`${this.url}/filter`, {
-      params: { caseId, status, updatedFrom, updatedTo },
-    });
+  filterRecords(
+    caseId: number | null,
+    status: string | null,
+    updatedFrom: string,
+    updatedTo: string,
+  ) {
+    let params = new HttpParams();
+    if (caseId !== null) params = params.set('caseId', caseId);
+    if (status) params = params.set('status', status);
+    if (updatedFrom) params = params.set('updatedFrom', updatedFrom);
+    if (updatedTo) params = params.set('updatedTo', updatedTo);
+    return this.http.get<DraftFilterResponse[]>(`${this.url}/filter`, { params });
   }
 
   get(id: number) {
     return this.http.get<DraftResponse>(`${this.url}/${id}`);
   }
 
-  save(id: number | null, request: DraftRequest) {
-    return id === null
-      ? this.http.post<DraftResponse>(this.url, request)
-      : this.http.put<DraftResponse>(`${this.url}/${id}`, request);
+  create(request: DraftRequest | (Omit<DraftRequest, 'content'> & { draftType: string })) {
+    return this.http.post<DraftResponse>(this.url, request);
+  }
+
+  update(id: number, request: DraftRequest) {
+    return this.http.put<DraftResponse>(`${this.url}/${id}`, request);
   }
 
   remove(id: number) {

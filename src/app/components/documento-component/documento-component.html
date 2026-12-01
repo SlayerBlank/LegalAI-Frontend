@@ -13,10 +13,10 @@
 @if (loading) {
   <div class="notice" role="status" aria-live="polite">{{ 'common.loading' | t }}</div>
 }
-@if (busy && !uploadOpen && !selected && !pending) {
+@if (busy && !uploadOpen && !selected && !pending && !editing) {
   <div class="notice" role="status" aria-live="polite">{{ 'common.processing' | t }}</div>
 }
-@if (error && !uploadOpen && !selected && !pending) {
+@if (error && !uploadOpen && !selected && !pending && !editing) {
   <div class="notice error" role="alert">
     {{ error }}
     <button type="button" (click)="load()" [disabled]="loading || busy">
@@ -138,6 +138,12 @@
                     }
                     <button (click)="showDetail(doc)" [disabled]="busy">
                       {{ 'common.viewDetail' | t }}</button
+                    ><button
+                      (click)="openEdit(doc)"
+                      [disabled]="busy"
+                      [attr.aria-label]="'docs.editFor' | t: { name: doc.fileName }"
+                    >
+                      {{ 'docs.edit' | t }}</button
                     ><button (click)="openChunks(doc)" [disabled]="busy">
                       {{ 'docs.chunks' | t }}</button
                     ><button
@@ -384,11 +390,9 @@
                 <li>
                   <div class="semantic-head">
                     <strong>{{ 'search.chunk' | t: { index: r.chunkIndex } }}</strong>
-                    <span
-                      class="badge"
-                      [title]="'search.scoreHint' | t"
-                      >{{ 'search.score' | t: { score: (score(r) | lnumber: 3) } }}</span
-                    >
+                    <span class="badge" [title]="'search.scoreHint' | t">{{
+                      'search.score' | t: { score: (score(r) | lnumber: 3) }
+                    }}</span>
                   </div>
                   <p>{{ r.content }}</p>
                 </li>
@@ -406,13 +410,14 @@
       @if (notice) {
         <p class="notice" role="status">{{ notice }}</p>
       }
-      @if (error) {
+      @if (error && !editing) {
         <p class="notice error" role="alert">{{ error }}</p>
       }
-      @if (busy) {
+      @if (busy && !editing) {
         <p role="status">{{ 'common.processing' | t }}</p>
       }
       <div class="actions">
+        <button [disabled]="busy" (click)="openEdit(doc)">{{ 'docs.edit' | t }}</button>
         @if (canProcess(doc)) {
           <button class="primary" [disabled]="busy" (click)="process(doc)">
             {{ 'docs.process' | t }}
@@ -462,6 +467,59 @@
           {{ (isDownloading(doc) ? 'docs.downloading' : 'docs.downloadPdf') | t }}
         </button>
       </div>
+    </section>
+  </div>
+}
+@if (editing; as doc) {
+  <div class="overlay" (click)="closeEdit()">
+    <section
+      class="dialog"
+      managementDialog
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="edit-title"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="dialog-head">
+        <h2 id="edit-title">{{ 'docs.editTitle' | t }}</h2>
+        <button type="button" [attr.aria-label]="'common.close' | t" (click)="closeEdit()">
+          ×
+        </button>
+      </div>
+      <p class="hint">{{ doc.fileName }}</p>
+      <form [formGroup]="editForm" (ngSubmit)="saveEdit()" novalidate>
+        <fieldset [disabled]="busy">
+          <div class="form-grid">
+            <label class="wide"
+              >{{ 'docs.category' | t }}
+              <input
+                id="edit-category"
+                formControlName="category"
+                [placeholder]="'docs.categoryPlaceholder' | t"
+                [attr.aria-invalid]="editForm.controls.category.invalid ? 'true' : null"
+                aria-describedby="edit-category-hint edit-category-error"
+            /></label>
+          </div>
+          <p id="edit-category-hint" class="hint">{{ 'docs.editHint' | t }}</p>
+          @if (editForm.controls.category.touched && editForm.controls.category.invalid) {
+            <small id="edit-category-error" class="field-error" role="alert">{{
+              'docs.errCategoryMax' | t: { max: categoryMax }
+            }}</small>
+          }
+          @if (error) {
+            <p class="notice error" role="alert">{{ error }}</p>
+          }
+          @if (busy) {
+            <p role="status">{{ 'common.processing' | t }}</p>
+          }
+          <div class="actions">
+            <button type="button" (click)="closeEdit()">{{ 'common.cancel' | t }}</button
+            ><button class="primary" type="submit" [disabled]="busy">
+              {{ 'docs.editSubmit' | t }}
+            </button>
+          </div>
+        </fieldset>
+      </form>
     </section>
   </div>
 }

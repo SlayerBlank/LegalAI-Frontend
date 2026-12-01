@@ -1,5 +1,5 @@
 .summary-toolbar {
-  justify-content: flex-end;
+  justify-content: space-between;
 }
 
 .summary-grid {
@@ -14,4 +14,9 @@
 
 .summary-sidebar {
   min-width: 0;
+}
+
+.summary-search {
+  flex: 1 1 15rem;
+  max-width: 23rem;
 }

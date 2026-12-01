@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { map } from 'rxjs';
 import { API_BASE_URL } from '../core/http/api.config';
@@ -20,21 +20,30 @@ export class ResumenService {
     );
   }
 
-  /** GET /api/summaries/filter: el backend exige expediente, tipo y ambas fechas. */
-  filterRecords(caseId: number, summaryType: string, createdFrom: string, createdTo: string) {
-    return this.http.get<SummaryFilterResponse[]>(`${this.url}/filter`, {
-      params: { caseId, summaryType, createdFrom, createdTo },
-    });
+  filterRecords(
+    caseId: number | null,
+    summaryType: string | null,
+    createdFrom: string,
+    createdTo: string,
+  ) {
+    let params = new HttpParams();
+    if (caseId !== null) params = params.set('caseId', caseId);
+    if (summaryType) params = params.set('summaryType', summaryType);
+    if (createdFrom) params = params.set('createdFrom', createdFrom);
+    if (createdTo) params = params.set('createdTo', createdTo);
+    return this.http.get<SummaryFilterResponse[]>(`${this.url}/filter`, { params });
   }
 
   get(id: number) {
     return this.http.get<SummaryResponse>(`${this.url}/${id}`);
   }
 
-  save(id: number | null, request: SummaryRequest) {
-    return id === null
-      ? this.http.post<SummaryResponse>(this.url, request)
-      : this.http.put<SummaryResponse>(`${this.url}/${id}`, request);
+  create(request: SummaryRequest | Omit<SummaryRequest, 'content'>) {
+    return this.http.post<SummaryResponse>(this.url, request);
+  }
+
+  update(id: number, request: SummaryRequest) {
+    return this.http.put<SummaryResponse>(`${this.url}/${id}`, request);
   }
 
   remove(id: number) {
